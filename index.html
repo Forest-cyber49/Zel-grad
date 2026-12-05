@@ -239,6 +239,34 @@ main{flex:1;display:flex;width:100%;height:calc(100vh - 76px);}
   const backdrop = document.getElementById('backdrop');
   document.getElementById('open-modal').addEventListener('click', () => backdrop.style.display = 'flex');
   document.getElementById('cancel').addEventListener('click', () => backdrop.style.display = 'none');
+
+
+
+<!doctype html>
+<html>
+<head>
+  <!-- ... стили ... -->
+  <style>
+    /* CSS код */
+  </style>
+</head>
+<body>
+  <!-- ... HTML разметка ... -->
+  <header>...</header>
+  <main>...</main>
+  <div id="backdrop">...</div>
+
+  <!-- Скрипт ВСЕГДА в самом низу перед </body> -->
+  <script>
+    // JS код
+  </script>
+</body>
+
+
+
+
+
+  
   backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.style.display = 'none'; });
 </script>
 </body>
