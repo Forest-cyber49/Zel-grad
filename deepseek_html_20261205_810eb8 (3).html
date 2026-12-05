@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zel grad</title>
+<style>
+:root{--green:#287b5b;--ink:#24312d;--muted:#78847e;--line:#e3e9e4;--bg:#f3f5f2}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh;overflow:hidden}
+
+/* Шапка */
+header{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;flex-shrink:0}
+.brand{font-size:26px;font-weight:800;letter-spacing:-1px;color:var(--green);border:2px solid var(--green);padding:4px 12px;border-radius:8px;}
+.brand span{color:#9aaa9f;font-weight:500}
+
+/* Основной контейнер */
+main{flex:1;display:flex;width:100%;height:calc(100vh - 76px);}
+
+/* Левая колонка */
+.left-panel{width:240px;background:#fff;border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;}
+.left-panel h2{font-size:16px;margin:0 0 10px;text-transform:uppercase;}
+
+.district-list {display: flex;flex-direction: column;gap: 10px;overflow-y: auto;padding-right: 5px;}
+.district-list::-webkit-scrollbar { width: 6px; }
+.district-list::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+.district-list::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+.district-list::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+.district{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;display: flex;justify-content: space-between;align-items: center;}
+.district:hover{background:#f9fbf9;border-color:var(--green)}
+
+.badge {background-color: var(--green);color: #fff;font-size: 12px;font-weight: 700;padding: 2px 8px;border-radius: 12px;min-width: 24px;text-align: center;}
+
+/* Центральная колонка */
+.center-panel{flex:1;display:flex;flex-direction:column;padding:20px;position:relative}
+.canvas-area{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;position:relative;padding:30px;overflow:hidden}
+.wavy-lines{width:100%;height:100%;background-image:url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 50 Q 25 30, 50 50 T 100 50 M0 150 Q 25 130, 50 150 T 100 150 M0 250 Q 25 230, 50 250 T 100 250' fill='none' stroke='%23e3e9e4' stroke-width='2'/%3E%3C/svg%3E");background-size: 200px 300px;opacity:0.5;}
+
+.center-actions{position:absolute;bottom:20px;right:20px;display:flex;align-items:flex-end;z-index:2;}
+.btn-add{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.btn-add-circle{width:64px;height:64px;border-radius:16px;background:var(--green);color:#fff;font-size:36px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px #20352b30;line-height:1}
+.btn-add span{font-size:12px;color:var(--muted);text-align:center;max-width:90px;line-height:1.2;font-weight:700}
+
+/* Правая колонка */
+.right-panel{width:320px;background:#fff;border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px;overflow-y: auto;}
+.right-panel::-webkit-scrollbar { width: 6px; }
+.right-panel::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+.right-panel::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+.photo-label {font-size: 14px;font-weight: 700;text-align: center;color: var(--ink);margin-bottom: 5px;letter-spacing: 1px;text-transform: uppercase;}
+
+/* Карточки */
+.card{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;background:#fff;overflow:hidden;}
+.card-top{padding: 12px;display:flex;flex-direction:column;gap:8px;}
+.card-title {font-size: 14px; font-weight: 700; line-height: 1.2; margin: 0;}
+.card-desc {font-size: 12px; color: var(--muted); margin: 0; line-height: 1.2;}
+.card-photo-wrapper {width: 100%;height: 90px;border-radius: 6px;overflow: hidden;background-color: #f0f0f0;display: flex;align-items: center;justify-content: center;}
+.card-photo {width: 100%; height: 100%; object-fit: cover; display: block;}
+.card-divider {height:1px; background:var(--line); width:100%; margin: 0;}
+.card-bottom {padding: 8px 12px; display:flex; justify-content:space-between; align-items:center; background: #fafafa;}
+
+.yt-viewer-count {display: flex;align-items: center;font-size: 14px;font-weight: 700;color: #2ba640;font-family: monospace;}
+.vote-actions{display:flex;gap:5px;align-items:center;font-weight:700;color:var(--ink)}
+.vote-btn{background:#fff;border:1px solid var(--line);border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;line-height:1;transition:0.2s;}
+.vote-btn:hover {background: #eaeaea;}
+
+/* === УВЕЛИЧЕННОЕ МОДАЛЬНОЕ ОКНО === */
+.backdrop{display:none;position:fixed;inset:0;background:#14251e66;align-items:center;justify-content:center;padding:20px;z-index:10}
+.backdrop.show {display: flex;}
+.modal{
+  background:#fff;
+  border-radius:16px;
+  padding: 32px; /* Увеличен отступ */
+  width: 100%;
+  max-width: 650px; /* Увеличена ширина */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.modal h2{font-size: 24px;margin:0 0 24px;} /* Увеличен заголовок */
+.modal label { font-size: 14px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 6px; } /* Подписи */
+.modal input,.modal textarea{
+  display:block;
+  width:100%;
+  padding: 14px; /* Увеличены поля */
+  border:1px solid var(--line);
+  border-radius:9px;
+  font:inherit;
+  font-size: 16px;
+  margin:0 0 20px; /* Отступы между полями */
+  transition: border-color 0.2s;
+}
+.modal input:focus, .modal textarea:focus { border-color: var(--green); outline: none; }
+.modal textarea{min-height: 160px; resize:vertical;} /* Увеличена высота описания */
+
+.actions{display:flex;justify-content:flex-end;gap:12px;margin-top:24px;}
+.secondary{border:1px solid var(--line);background:#fff;border-radius:9px;padding: 12px 20px; font-size: 16px; cursor:pointer; font-weight: 700;}
+.secondary:hover { background: #f5f5f5; }
+.primary{border:0;border-radius:9px;background:var(--green);color:white;padding: 12px 24px;font-weight:700; font-size: 16px; cursor:pointer;}
+.primary:hover { background: #206448; }
+
+@media(max-width:900px){
+  main{flex-direction:column;overflow-y:auto}
+  .left-panel,.right-panel{width:100%;border:none;border-bottom:1px solid var(--line)}
+  .left-panel{max-height: 250px;}
+  .center-panel{min-height:400px}
+  .modal { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<header><div class="brand">Zel <span>grad</span></div></header>
+<main>
+  
+  <!-- ЛЕВАЯ КОЛОНКА -->
+  <section class="left-panel">
+    <h2>Районы</h2>
+    <div class="district-list" id="district-list">
+      <!-- Список генерируется скриптом -->
+    </div>
+  </section>
+
+  <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА -->
+  <section class="center-panel">
+    <div class="canvas-area">
+      <div class="wavy-lines" style="position:absolute;top:0;left:0;z-index:0;"></div>
+      <div class="center-actions">
+        <div class="btn-add">
+          <button class="btn-add-circle" type="button" id="open-modal">+</button>
+          <span>Рассказать<br>о проблеме</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРАВАЯ КОЛОНКА -->
+  <section class="right-panel">
+    <div class="photo-label">Актуальные проблемы</div>
+    <div id="problems-container">
+      <!-- Карточки генерируются скриптом -->
+    </div>
+  </section>
+
+</main>
+
+<!-- УВЕЛИЧЕННОЕ МОДАЛЬНОЕ ОКНО -->
+<div class="backdrop" id="backdrop">
+  <div class="modal">
+    <h2>Рассказать о проблеме</h2>
+    
+    <label for="new-title">Название проблемы</label>
+    <input id="new-title" placeholder="Например: Огромная яма на дороге">
+
+    <label for="new-location">Где находится?</label>
+    <input id="new-location" placeholder="Например: 20-й микрорайон, у дома 5">
+
+    <label for="new-desc">Подробное описание</label>
+    <textarea id="new-desc" placeholder="Опишите, что случилось, как давно это происходит и насколько это опасно..."></textarea>
+
+    <div class="actions">
+      <button class="secondary" id="cancel">Отмена</button>
+      <button class="primary" id="save">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- СКРИПТ -->
+<script>
+  // 1. Генерация списка районов с рандомным количеством жалоб для наглядности
+  const districtList = document.getElementById('district-list');
+  for (let i = 1; i <= 20; i++) {
+    const div = document.createElement('div');
+    div.className = 'district';
+    const randomComplaints = Math.floor(Math.random() * 15) + 1;
+    div.innerHTML = `
+      <span>${i}-й район</span>
+      <span class="badge">${randomComplaints}</span>
+    `;
+    districtList.appendChild(div);
+  }
+
+  // 2. Начальные данные для карточек
+  const problemsData = [
+    {
+      id: 1,
+      title: 'Потрескалась плитка',
+      location: '20 мкр',
+      desc: 'Укладка требует срочного ремонта',
+      img: 'https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=300&q=80',
+      votes: 7
+    },
+    {
+      id: 2,
+      title: 'Огромная яма на дороге',
+      location: '15 мкр',
+      desc: 'Провал асфальта на перекрестке',
+      img: 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=300&q=80',
+      votes: 6
+    },
+    {
+      id: 3,
+      title: 'Не работает фонарь',
+      location: 'Парк',
+      desc: 'В темное время суток небезопасно',
+      img: 'https://images.unsplash.com/photo-1549420991-7c1c48164a1c?auto=format&fit=crop&w=300&q=80',
+      votes: 5
+    }
+  ];
+
+  const problemsContainer = document.getElementById('problems-container');
+
+  // 3. Функция отрисовки карточек
+  function renderProblems() {
+    const sorted = [...problemsData].sort((a, b) => b.votes - a.votes);
+    problemsContainer.innerHTML = '';
+
+    sorted.forEach(problem => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-top">
+          <p class="card-title">${problem.title} (${problem.location})</p>
+          <p class="card-desc">${problem.desc}</p>
+          <div class="card-photo-wrapper">
+            <img src="${problem.img}" alt="Фото проблемы" class="card-photo">
+          </div>
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-bottom">
+          <div class="yt-viewer-count">${problem.votes} голосов</div>
+          <div class="vote-actions">
+            <button class="vote-btn" data-id="${problem.id}" data-type="up">+</button>
+            <button class="vote-btn" data-id="${problem.id}" data-type="down">−</button>
+          </div>
+        </div>
+      `;
+      problemsContainer.appendChild(card);
+    });
+  }
+
+  // 4. Голосование
+  let votedProblems = new Set();
+
+  problemsContainer.addEventListener('click', (e) => {
+    if (!e.target.classList.contains('vote-btn')) return;
+    
+    const id = parseInt(e.target.dataset.id);
+    const type = e.target.dataset.type;
+
+    if (votedProblems.has(id)) {
+      alert('Вы уже голосовали за эту проблему!');
+      return;
+    }
+
+    const problem = problemsData.find(p => p.id === id);
+    if (problem) {
+      if (type === 'up') problem.votes++;
+      if (type === 'down' && problem.votes > 0) problem.votes--;
+      
+      votedProblems.add(id);
+      renderProblems();
+    }
+  });
+
+  // 5. Модальное окно
+  const backdrop = document.getElementById('backdrop');
+  const titleInput = document.getElementById('new-title');
+  const locationInput = document.getElementById('new-location');
+  const descInput = document.getElementById('new-desc');
+
+  document.getElementById('open-modal').addEventListener('click', () => {
+    backdrop.classList.add('show');
+    titleInput.focus();
+  });
+
+  document.getElementById('cancel').addEventListener('click', () => {
+    backdrop.classList.remove('show');
+    clearInputs();
+  });
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) {
+      backdrop.classList.remove('show');
+      clearInputs();
+    }
+  });
+
+  function clearInputs() {
+    titleInput.value = '';
+    locationInput.value = '';
+    descInput.value = '';
+  }
+
+  // 6. Добавление новой проблемы
+  document.getElementById('save').addEventListener('click', () => {
+    const title = titleInput.value.trim();
+    const location = locationInput.value.trim();
+    const desc = descInput.value.trim();
+
+    if (!title || !location) {
+      alert('Пожалуйста, заполните название и место.');
+      return;
+    }
+
+    const newProblem = {
+      id: Date.now(),
+      title: title,
+      location: location,
+      desc: desc || 'Описание отсутствует',
+      img: 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?auto=format&fit=crop&w=300&q=80',
+      votes: 1
+    };
+
+    problemsData.push(newProblem);
+    renderProblems();
+    backdrop.classList.remove('show');
+    clearInputs();
+  });
+
+  renderProblems();
+</script>
+</body>
+</html>
